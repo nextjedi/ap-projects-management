@@ -1,0 +1,32 @@
+name: Add to ap-projects-central
+
+# Trigger when issues or PRs are opened or labeled
+on:
+  issues:
+    types:
+      - opened
+      - labeled
+  pull_request:
+    types:
+      - opened
+      - labeled
+
+jobs:
+  add-to-project:
+    runs-on: ubuntu-latest
+    name: Add issue/PR to project
+
+    # Only run if issue/PR has a product:* label
+    if: |
+      (github.event.action == 'opened' || github.event.action == 'labeled') &&
+      (contains(toJSON(github.event.issue.labels.*.name), 'product:') ||
+       contains(toJSON(github.event.pull_request.labels.*.name), 'product:'))
+
+    steps:
+      - name: Add to project
+        uses: actions/add-to-project@v0.5.0
+        with:
+          # Your project URL
+          project-url: https://github.com/users/nextjedi/projects/6
+          # Use the PAT token from secrets
+          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
